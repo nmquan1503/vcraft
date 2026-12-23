@@ -24,3 +24,9 @@ dist-ssr
 *.sw?
 
 .env
+
+# Next.js & TypeScript
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts

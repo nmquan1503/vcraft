@@ -52,8 +52,8 @@ export default function AdminOverview() {
             hint={`${stats.pendingArtisans ?? 0} chờ duyệt`}
           />
           <StatCard
-            label="Người dùng"
-            value={num(stats.totalUsers)}
+            label="Người mua"
+            value={num(stats.totalBuyers ?? stats.totalUsers)}
           />
           <StatCard
             label="Sản phẩm"

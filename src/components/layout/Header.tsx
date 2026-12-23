@@ -47,7 +47,12 @@ export default function Header() {
   const { isAuthenticated, user, logout } = useAuth();
 
   const isArtisan = user?.role === 'ARTISAN';
-  const profileHref = isArtisan ? '/dashboard/artisan' : '/quote';
+  const isAdmin = user?.role === 'ADMIN';
+  const profileHref = isAdmin
+    ? '/dashboard/admin'
+    : isArtisan
+      ? '/dashboard/artisan'
+      : '/orders';
   const displayName = user?.fullName ?? user?.email ?? 'Người dùng';
   const initial = (user?.fullName?.[0] ?? user?.email?.[0] ?? 'U').toUpperCase();
 
@@ -174,6 +179,37 @@ export default function Header() {
                 HN · {time}
               </span>
             </div>
+
+            {isAuthenticated && (
+              <Link
+                to="/cart"
+                aria-label="Giỏ hàng"
+                className="inline-flex items-center justify-center shrink-0 w-9 h-9 rounded-full border border-[#1f1b18]/15 text-[#1f1b18]/70 hover:border-[#b45f3c] hover:text-[#b45f3c] hover:bg-[#b45f3c]/5 transition-[border-color,color,background-color] duration-300"
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M6 6h15l-1.5 9h-12z"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M6 6L5 3H2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <circle cx="9" cy="20" r="1.5" />
+                  <circle cx="18" cy="20" r="1.5" />
+                </svg>
+              </Link>
+            )}
 
             {isAuthenticated ? (
               <Link

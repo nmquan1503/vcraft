@@ -25,11 +25,12 @@ export default function NewProduct() {
     stock: 1,
     categoryId: '',
     batchId: '',
-    images: [] as string[],
   });
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [uploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -49,22 +50,19 @@ export default function NewProduct() {
     })();
   }, []);
 
-  // Upload ảnh tạm (vì chưa có productId) — dùng artisan endpoint
-  const handleUpload = async (files: FileList | null) => {
+  // Lưu ảnh tạm ở client, sau khi tạo sản phẩm sẽ upload lên /products/{id}/images
+  const handleUpload = (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    setUploading(true);
-    try {
-      const urls = await artisanApi.uploadImages(Array.from(files));
-      setForm((f) => ({ ...f, images: [...f.images, ...urls] }));
-    } catch {
-      setError('Không upload được ảnh.');
-    } finally {
-      setUploading(false);
-    }
+    const picked = Array.from(files);
+    const urls = picked.map((file) => URL.createObjectURL(file));
+    setPendingFiles((prev) => [...prev, ...picked]);
+    setPreviews((prev) => [...prev, ...urls]);
   };
 
   const removeImage = (idx: number) => {
-    setForm((f) => ({ ...f, images: f.images.filter((_, i) => i !== idx) }));
+    URL.revokeObjectURL(previews[idx]);
+    setPendingFiles((prev) => prev.filter((_, i) => i !== idx));
+    setPreviews((prev) => prev.filter((_, i) => i !== idx));
   };
 
   const handleSubmit = async () => {
@@ -82,8 +80,11 @@ export default function NewProduct() {
         stock: form.stock,
         categoryId: form.categoryId || undefined,
         batchId: form.batchId || undefined,
-        images: form.images,
+        images: [],
       });
+      if (pendingFiles.length > 0) {
+        await productApi.uploadImages(created.id, pendingFiles);
+      }
       navigate(`/products/${created.id}`, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Không tạo được sản phẩm.');
@@ -224,7 +225,7 @@ export default function NewProduct() {
           <div>
             <label className={labelCls}>Ảnh sản phẩm</label>
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mb-3">
-              {form.images.map((img, i) => (
+              {previews.map((img, i) => (
                 <div key={i} className="relative aspect-square overflow-hidden bg-[#1f1b18]/5 group">
                   <img src={img} alt="" className="w-full h-full object-cover" />
                   <button

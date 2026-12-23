@@ -23,6 +23,11 @@ import NewProduct from './pages/Dashboard/Artisan/NewProduct';
 import NewBatch from './pages/Dashboard/Artisan/NewBatch';
 import MyBatches from './pages/Dashboard/Artisan/Batches';
 import BatchDetail from './pages/Dashboard/Artisan/BatchDetail';
+import AdminOverview from './pages/Dashboard/Admin/index';
+import AdminArtisans from './pages/Dashboard/Admin/Artisans';
+import AdminNews from './pages/Dashboard/Admin/News';
+import CartPage from './pages/Cart/index';
+import OrdersPage from './pages/Orders/index';
 import { AuthProvider } from '@/context/AuthContext';
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password'];
@@ -53,6 +58,22 @@ function AppShell() {
         <Route path="/batches" element={<Batches />} />
         <Route path="/news" element={<NewsList />} />
         <Route path="/news/:id" element={<NewsDetail />} />
+        <Route
+          path="/cart"
+          element={
+            <ProtectedRoute>
+              <CartPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/orders"
+          element={
+            <ProtectedRoute>
+              <OrdersPage />
+            </ProtectedRoute>
+          }
+        />
 
         {/* ─── Artisan Dashboard ─── */}
         <Route
@@ -100,6 +121,32 @@ function AppShell() {
           element={
             <ProtectedRoute roles={['ARTISAN']}>
               <BatchDetail />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* ─── Admin Dashboard ─── */}
+        <Route
+          path="/dashboard/admin"
+          element={
+            <ProtectedRoute roles={['ADMIN']}>
+              <AdminOverview />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/admin/artisans"
+          element={
+            <ProtectedRoute roles={['ADMIN']}>
+              <AdminArtisans />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/admin/news"
+          element={
+            <ProtectedRoute roles={['ADMIN']}>
+              <AdminNews />
             </ProtectedRoute>
           }
         />

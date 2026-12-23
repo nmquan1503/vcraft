@@ -30,13 +30,13 @@ async function refreshAccessToken(): Promise<string | null> {
   if (!refreshToken) return null;
 
   try {
-    const { data } = await axios.post<Record<string, string>>(
+    const { data } = await axios.post<{ accessToken?: string; refreshToken?: string }>(
       `${API_BASE_URL}/auth/refresh-token`,
       { refreshToken }
     );
     const token = data?.accessToken;
     if (!token) return null;
-    setTokens({ accessToken: token });
+    setTokens({ accessToken: token, refreshToken: data?.refreshToken });
     return token;
   } catch {
     return null;

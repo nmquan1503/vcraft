@@ -135,10 +135,6 @@ export default function MapPage() {
     };
   }, [openOnly, retryCount]);
 
-  const handleSelect = useCallback((id: string) => {
-    setActiveId((prev) => (prev === id ? null : id));
-  }, []);
-
   const handleToggleOpenOnly = useCallback(() => {
     setOpenOnly((prev) => !prev);
     setActiveId(null);
