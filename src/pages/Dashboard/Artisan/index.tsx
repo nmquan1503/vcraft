@@ -57,6 +57,14 @@ export default function ArtisanOverview() {
             <p className="mt-3 text-sm uppercase tracking-[0.2em] text-[#1f1b18]/50">
               {artisan.workshopName} · {artisan.district}
             </p>
+            {artisan.status !== 'APPROVED' && (
+              <div className="mt-6 border border-amber-700/30 bg-amber-600/10 px-4 py-3 text-sm text-amber-900 max-w-2xl">
+                Trạng thái hồ sơ xưởng: <strong>{artisan.status}</strong>. Bạn cần
+                được Ban quản lý phê duyệt trước khi đăng sản phẩm, tạo lô sản xuất
+                hoặc gửi chào giá sỉ.
+                {artisan.rejectReason ? ` (Lý do: ${artisan.rejectReason})` : ''}
+              </div>
+            )}
           </>
         )}
       </section>

@@ -1,9 +1,14 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { reviewApi } from '@/api';
+import { useAuth } from '@/context/AuthContext';
 import type { ReviewListResponse } from '@/types';
 
 interface Props {
   data: ReviewListResponse | null;
   loading: boolean;
+  productId?: string;
+  onSubmitted?: () => void;
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -34,10 +39,45 @@ function Stars({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'lg' }) 
   );
 }
 
-export default function ProductReviews({ data, loading }: Props) {
+export default function ProductReviews({
+  data,
+  loading,
+  productId,
+  onSubmitted,
+}: Props) {
+  const { isAuthenticated } = useAuth();
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
   const reviews = data?.reviews.data ?? [];
   const avg = data?.avgRating ?? 0;
   const total = data?.reviews.totalElements ?? 0;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!productId) return;
+    setMsg(null);
+    setSubmitting(true);
+    try {
+      await reviewApi.createProduct(productId, {
+        rating,
+        comment: comment.trim() || undefined,
+      });
+      setComment('');
+      setRating(5);
+      setMsg({ type: 'ok', text: 'Cảm ơn bạn đã gửi đánh giá!' });
+      onSubmitted?.();
+    } catch (err) {
+      setMsg({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Không gửi được đánh giá.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <section className="max-w-6xl mx-auto px-6 pb-20 md:pb-24">
@@ -148,6 +188,59 @@ export default function ProductReviews({ data, loading }: Props) {
               </motion.div>
             ))}
           </div>
+        )}
+
+        {isAuthenticated && productId && (
+          <form
+            onSubmit={handleSubmit}
+            className="mt-12 border border-[#1f1b18]/15 p-6 max-w-2xl space-y-4"
+          >
+            <p className="text-[11px] uppercase tracking-[0.25em] text-[#b45f3c]">
+              Viết đánh giá của bạn
+            </p>
+            <div className="flex items-center gap-2">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  onClick={() => setRating(star)}
+                  className={`text-2xl leading-none transition-colors ${
+                    star <= rating ? 'text-[#b45f3c]' : 'text-[#1f1b18]/20'
+                  }`}
+                  aria-label={`${star} sao`}
+                >
+                  ★
+                </button>
+              ))}
+              <span className="ml-2 text-xs text-[#1f1b18]/50">
+                {rating}/5 sao
+              </span>
+            </div>
+            <textarea
+              rows={3}
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              placeholder="Chia sẻ cảm nhận về chất men, đường nét vẽ tay và đóng gói…"
+              className="w-full bg-transparent border-b border-[#1f1b18]/20 py-2 text-sm placeholder:text-[#1f1b18]/30 focus:outline-none focus:border-[#b45f3c]"
+              disabled={submitting}
+            />
+            {msg && (
+              <p
+                className={`text-xs ${
+                  msg.type === 'ok' ? 'text-green-800' : 'text-red-700'
+                }`}
+              >
+                {msg.text}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={submitting}
+              className="bg-[#1f1b18] text-[#f6f1ea] rounded-full px-6 py-2 text-[10px] uppercase tracking-widest hover:bg-[#b45f3c] disabled:opacity-50 transition-colors"
+            >
+              {submitting ? 'Đang gửi…' : 'Gửi đánh giá'}
+            </button>
+          </form>
         )}
       </div>
     </section>

@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 const LINKS = [
   { to: '/dashboard/admin', label: 'Tổng quan', exact: true },
   { to: '/dashboard/admin/artisans', label: 'Kiểm duyệt xưởng' },
+  { to: '/dashboard/admin/users', label: 'Người dùng' },
+  { to: '/dashboard/admin/quotes', label: 'Báo giá sỉ' },
   { to: '/dashboard/admin/news', label: 'Quản lý tin tức' },
 ];
 

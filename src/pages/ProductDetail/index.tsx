@@ -212,7 +212,14 @@ export default function ProductDetail() {
 
         {artisan && <ArtisanMiniCard artisan={artisan} />}
         {batch && <BatchLinkBox batch={batch} />}
-        <ProductReviews data={reviews} loading={false} />
+        <ProductReviews
+          data={reviews}
+          loading={false}
+          productId={product.id}
+          onSubmitted={() => {
+            reviewApi.listProduct(product.id).then(setReviews);
+          }}
+        />
         <RelatedProducts products={related} />
 
         <Footer />

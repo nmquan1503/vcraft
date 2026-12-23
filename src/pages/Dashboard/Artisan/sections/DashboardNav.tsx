@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 const LINKS = [
   { to: '/dashboard/artisan', label: 'Tổng quan', exact: true },
   { to: '/dashboard/artisan/profile', label: 'Hồ sơ xưởng' },
+  { to: '/dashboard/artisan/products', label: 'Sản phẩm của tôi', exact: true },
   { to: '/dashboard/artisan/products/new', label: 'Đăng sản phẩm' },
   { to: '/dashboard/artisan/batches', label: 'Lô của tôi' },
   { to: '/dashboard/artisan/batches/new', label: 'Tạo lô mới' },
@@ -16,10 +17,9 @@ export default function DashboardNav() {
       <div className="max-w-6xl mx-auto px-6">
         <ul className="flex flex-wrap gap-1 -mb-px">
           {LINKS.map((l) => {
-            const active =
-              l.to === '/dashboard/artisan'
-                ? pathname === l.to
-                : pathname.startsWith(l.to);
+            const active = l.exact
+              ? pathname === l.to
+              : pathname.startsWith(l.to);
             return (
               <li key={l.to}>
                 <Link
